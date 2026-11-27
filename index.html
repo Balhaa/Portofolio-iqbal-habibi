@@ -421,9 +421,46 @@
     img, svg, video, iframe {
       max-width: 100%;
     }
+
+    /* Custom Cursor & Follower */
+    #cursor-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #38bdf8;
+      box-shadow: 0 0 10px #38bdf8, 0 0 20px rgba(56, 189, 248, 0.7);
+      will-change: transform;
+    }
+    #cursor-follower {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(99, 102, 241, 0.75);
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.18) 0%, rgba(6, 182, 212, 0.06) 70%, transparent 100%);
+      box-shadow: 0 0 18px rgba(99, 102, 241, 0.4);
+      transition: width 0.25s cubic-bezier(0.16, 1, 0.3, 1), height 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+      will-change: transform;
+    }
+    #cursor-follower.hovering {
+      width: 58px;
+      height: 58px;
+      border-color: rgba(6, 182, 212, 0.95);
+      background: radial-gradient(circle, rgba(6, 182, 212, 0.28) 0%, rgba(99, 102, 241, 0.15) 70%, transparent 100%);
+      box-shadow: 0 0 28px rgba(6, 182, 212, 0.6);
+    }
+    @media (pointer: coarse) {
+      #cursor-trail-canvas, #cursor-dot, #cursor-follower {
+        display: none !important;
+      }
+    }
   </style>
 </head>
 <body class="noise text-gray-100 relative">
+
+  <!-- Interactive Cursor Follower -->
+  <canvas id="cursor-trail-canvas" class="fixed inset-0 pointer-events-none z-[99998]"></canvas>
+  <div id="cursor-dot" class="fixed top-0 left-0 pointer-events-none z-[99999] transition-opacity duration-300 opacity-0 hidden md:block"></div>
+  <div id="cursor-follower" class="fixed top-0 left-0 pointer-events-none z-[99999] transition-opacity duration-300 opacity-0 hidden md:block"></div>
 
   <!-- Space Background -->
   <div id="space-bg">
@@ -1054,6 +1091,33 @@
 // ============================================================
 const projects = [
   {
+    title: "PixelForge Ultra — Studio Image Processor",
+    category: "Web App",
+    demoUrl: "https://pixelforce-image.netlify.app",
+    description: "Aplikasi studio pengolah gambar profesional client-side tanpa upload server. Dilengkapi fitur resize presisi, kompresi cerdas, cropping, filter visual, watermarking, dan konversi format instan.",
+    image: "auto",
+    tags: ["Image Processing", "JavaScript", "Tailwind", "Canvas", "Client-Side", "Netlify"],
+    githubUrl: "https://github.com/Balhaa/pixelforce-image"
+  },
+  {
+    title: "VidPress — Kompresor Video Local",
+    category: "Web App",
+    demoUrl: "https://kompresi-video-local.netlify.app/",
+    description: "Kompresor video modern berbasis browser dengan WebCodecs & MP4 Muxer. Kompresi video cepat tanpa upload server, menjaga privasi 100%, serta mendukung beragam resolusi dan bitrate.",
+    image: "auto",
+    tags: ["Video Compression", "WebCodecs", "JavaScript", "Tailwind", "Client-Side", "Netlify"],
+    githubUrl: "https://github.com/Balhaa/kompres-video"
+  },
+  {
+    title: "Kopi Kita Asmara — Artisan Specialty Coffee",
+    category: "Landing Page",
+    demoUrl: "https://landing-page-kopi.netlify.app",
+    description: "Landing page modern dan elegan untuk artisan specialty coffee & roastery. Menyajikan tata letak visual estetis, responsif, dan interaktif dengan storytelling yang memikat.",
+    image: "auto",
+    tags: ["Landing Page", "Coffee", "Tailwind", "UI/UX", "Responsive", "Netlify"],
+    githubUrl: "https://github.com/Balhaa/landing-page-Kopi-Kita-"
+  },
+  {
     title: "Dashboard Okupansi Tempat Tidur",
     category: "Web App",
     demoUrl: "https://balhaa.github.io/Dashboard-Okupansi-Tempat-Tidur/",
@@ -1187,6 +1251,16 @@ const skillKeywords = {
   "landing page": { name: "Landing Page", group: "Frontend" },
   "cybersecurity": { name: "Cybersecurity", group: "Security" },
   "phishing": { name: "Phishing Detection", group: "Security" },
+  // Keahlian baru dari proyek tambahan
+  "image processing": { name: "Image Processing", group: "Frontend" },
+  "video compression": { name: "Video Processing", group: "Frontend" },
+  "canvas": { name: "HTML5 Canvas", group: "Frontend" },
+  "webcodecs": { name: "WebCodecs API", group: "Frontend" },
+  "client-side": { name: "Client-Side Processing", group: "Frontend" },
+  "coffee": { name: "Specialty Branding", group: "Design" },
+  "ui/ux": { name: "UI/UX Design", group: "Design" },
+  "responsive": { name: "Responsive Design", group: "Frontend" },
+  "netlify": { name: "Netlify Deploy", group: "Tools" },
 };
 
 function computeSkillsFromProjects() {
@@ -1747,6 +1821,184 @@ function initActiveNav() {
 }
 
 // ============================================================
+// CURSOR FOLLOWER & DIRECTIONAL TRAIL ANIMATION
+// ============================================================
+function initCursorFollower() {
+  if (window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window) {
+    return;
+  }
+
+  const canvas = document.getElementById('cursor-trail-canvas');
+  const dot = document.getElementById('cursor-dot');
+  const follower = document.getElementById('cursor-follower');
+  if (!canvas || !dot || !follower) return;
+
+  const ctx = canvas.getContext('2d');
+  let width = (canvas.width = window.innerWidth);
+  let height = (canvas.height = window.innerHeight);
+
+  window.addEventListener('resize', () => {
+    width = canvas.width = window.innerWidth;
+    height = canvas.height = window.innerHeight;
+  });
+
+  let mouseX = -100;
+  let mouseY = -100;
+  let lastMouseX = -100;
+  let lastMouseY = -100;
+  let followerX = -100;
+  let followerY = -100;
+  let isVisible = false;
+  let currentAngle = 0;
+  let currentScaleX = 1;
+  let currentScaleY = 1;
+
+  // Stardust / comet trail particles
+  const particles = [];
+  const colors = [
+    'rgba(6, 182, 212, ',   // cyan
+    'rgba(99, 102, 241, ',  // indigo
+    'rgba(168, 85, 247, ',  // purple
+    'rgba(56, 189, 248, ',  // sky
+    'rgba(236, 72, 153, '   // pink
+  ];
+
+  class Particle {
+    constructor(x, y, dx, dy, angle, speed) {
+      this.x = x;
+      this.y = y;
+      const spread = (Math.random() - 0.5) * 1.6;
+      const backward = Math.min(speed * 0.12, 2.2);
+      this.vx = -Math.cos(angle) * backward + Math.sin(angle) * spread + (Math.random() - 0.5) * 0.6;
+      this.vy = -Math.sin(angle) * backward - Math.cos(angle) * spread + (Math.random() - 0.5) * 0.6;
+      this.size = Math.random() * 3.2 + 1.2;
+      this.alpha = Math.random() * 0.6 + 0.35;
+      this.decay = Math.random() * 0.024 + 0.018;
+      this.colorPrefix = colors[Math.floor(Math.random() * colors.length)];
+    }
+    update() {
+      this.x += this.vx;
+      this.y += this.vy;
+      this.vx *= 0.96;
+      this.vy *= 0.96;
+      this.alpha -= this.decay;
+      this.size *= 0.96;
+    }
+    draw(context) {
+      if (this.alpha <= 0) return;
+      context.beginPath();
+      context.arc(this.x, this.y, Math.max(0.1, this.size), 0, Math.PI * 2);
+      context.fillStyle = `${this.colorPrefix}${this.alpha.toFixed(3)})`;
+      context.shadowColor = `${this.colorPrefix}0.7)`;
+      context.shadowBlur = 6;
+      context.fill();
+    }
+  }
+
+  window.addEventListener('mousemove', (e) => {
+    const x = e.clientX;
+    const y = e.clientY;
+
+    if (!isVisible) {
+      isVisible = true;
+      dot.style.opacity = '1';
+      follower.style.opacity = '1';
+      followerX = x;
+      followerY = y;
+      lastMouseX = x;
+      lastMouseY = y;
+    }
+
+    const dx = x - lastMouseX;
+    const dy = y - lastMouseY;
+    const dist = Math.hypot(dx, dy);
+    const speed = Math.min(dist, 50);
+
+    if (dist > 1.5) {
+      const angle = Math.atan2(dy, dx);
+      currentAngle = angle;
+
+      const stretch = Math.min(1 + speed * 0.014, 1.4);
+      const squash = Math.max(1 - speed * 0.007, 0.78);
+      currentScaleX = stretch;
+      currentScaleY = squash;
+
+      const spawnCount = Math.min(Math.floor(dist / 4) + 1, 5);
+      for (let i = 0; i < spawnCount; i++) {
+        const t = i / spawnCount;
+        const px = lastMouseX + dx * t;
+        const py = lastMouseY + dy * t;
+        if (particles.length < 100) {
+          particles.push(new Particle(px, py, dx, dy, angle, speed));
+        }
+      }
+    }
+
+    mouseX = x;
+    mouseY = y;
+    lastMouseX = x;
+    lastMouseY = y;
+  }, { passive: true });
+
+  document.addEventListener('mouseleave', () => {
+    isVisible = false;
+    dot.style.opacity = '0';
+    follower.style.opacity = '0';
+  });
+
+  document.addEventListener('mouseenter', () => {
+    isVisible = true;
+    dot.style.opacity = '1';
+    follower.style.opacity = '1';
+  });
+
+  // Interactive hover highlight
+  const interactiveSelectors = 'a, button, input, textarea, select, [role="button"], .project-card, .service-card, .glass';
+  document.addEventListener('mouseover', (e) => {
+    if (e.target.closest(interactiveSelectors)) {
+      follower.classList.add('hovering');
+    }
+  });
+
+  document.addEventListener('mouseout', (e) => {
+    if (e.target.closest(interactiveSelectors)) {
+      follower.classList.remove('hovering');
+    }
+  });
+
+  function renderLoop() {
+    ctx.clearRect(0, 0, width, height);
+
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.update();
+      p.draw(ctx);
+      if (p.alpha <= 0 || p.size <= 0.2) {
+        particles.splice(i, 1);
+      }
+    }
+    ctx.restore();
+
+    if (isVisible) {
+      followerX += (mouseX - followerX) * 0.2;
+      followerY += (mouseY - followerY) * 0.2;
+
+      currentScaleX += (1 - currentScaleX) * 0.12;
+      currentScaleY += (1 - currentScaleY) * 0.12;
+
+      dot.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0) translate(-50%, -50%)`;
+      follower.style.transform = `translate3d(${followerX}px, ${followerY}px, 0) translate(-50%, -50%) rotate(${currentAngle}rad) scale(${currentScaleX}, ${currentScaleY})`;
+    }
+
+    requestAnimationFrame(renderLoop);
+  }
+
+  requestAnimationFrame(renderLoop);
+}
+
+// ============================================================
 // INIT
 // ============================================================
 document.addEventListener('DOMContentLoaded', () => {
@@ -1759,6 +2011,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   initParticles();
+  initCursorFollower();
   initNavbar();
   initHamburger();
   initLoadMore();

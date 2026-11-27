@@ -15,6 +15,7 @@ Portfolio web interaktif dan responsif yang menampilkan proyek-proyek Web Develo
 - **Filter & Search Real-time** — Cari proyek berdasarkan nama, kategori, atau teknologi
 - **Tech Stack Otomatis** — Skill bars dan tech icons dihitung otomatis dari tags proyek
 - **Animasi Luar Angkasa** — Bintang twinkling, nebula melayang, dan meteor yang melesat (CSS-only, no canvas)
+- **Animasi Kursor Interaktif** — Follower dot & ring yang bergerak dinamis mengikuti arah cursor, efek peregangan aerodinamis (stretch/squash), serta partikel stardust trail kosmik
 - **Single File** — Hanya 1 file `index.html`, langsung jalan di browser tanpa instalasi
 
 ---
@@ -42,16 +43,20 @@ Portofolio-iqbal-habibi/
 
 ## 💼 Proyek yang Ditampilkan
 
-| No | Nama Proyek | Kategori | Demo |
-|----|-------------|----------|------|
-| 1 | Dashboard Okupansi Tempat Tidur | Web App | [Live](https://balhaa.github.io/Dashboard-Okupansi-Tempat-Tidur/) |
-| 2 | POS Kasir | Web App | [Live](https://penjualan-sgp.site.je/login.php) |
-| 3 | To-Do List App | Web App | [Live](https://to-do-list-amber-phi-46.vercel.app/) |
-| 4 | Game Edukasi Kelas 5-6 | Web App | [Live](https://game-edukasi-kelas-5-6.vercel.app/) |
-| 5 | Web Pembelajaran SD | Web App | [Live](https://web-pembelajaran-sd.vercel.app/) |
-| 6 | Edukasi Pembelajaran | Web App | [Live](https://edukasi-pembelajaran.vercel.app/) |
-| 7 | UMKM Gunungsari | Landing Page | [Live](https://umkm-gunungsari-pml.vercel.app/) |
-| 8 | Tailweb | Landing Page | [Live](https://tailweb-sepia.vercel.app/) |
+| No | Nama Proyek | Kategori | Demo | Repository |
+|----|-------------|----------|------|------------|
+| 1 | PixelForge Ultra — Studio Image Processor | Web App | [Live Demo](https://pixelforce-image.netlify.app) | [GitHub](https://github.com/Balhaa/pixelforce-image) |
+| 2 | VidPress — Kompresor Video Local | Web App | [Live Demo](https://kompresi-video-local.netlify.app/) | [GitHub](https://github.com/Balhaa/kompres-video) |
+| 3 | Kopi Kita Asmara — Specialty Coffee | Landing Page | [Live Demo](https://landing-page-kopi.netlify.app) | [GitHub](https://github.com/Balhaa/landing-page-Kopi-Kita-) |
+| 4 | Dashboard Okupansi Tempat Tidur | Web App | [Live Demo](https://balhaa.github.io/Dashboard-Okupansi-Tempat-Tidur/) | [GitHub](https://github.com/Balhaa/Dashboard-Okupansi-Tempat-Tidur) |
+| 5 | POS Kasir | Web App | [Live Demo](https://penjualan-sgp.site.je/login.php) | [GitHub](https://github.com/Balhaa/pos-kasir) |
+| 6 | To-Do List App | Web App | [Live Demo](https://to-do-list-amber-phi-46.vercel.app/) | [GitHub](https://github.com/Balhaa/CodingCamp-27Oct2025-Iqbal-Habibi) |
+| 7 | Game Edukasi Kelas 5-6 | Web App | [Live Demo](https://game-edukasi-kelas-5-6.vercel.app/) | [GitHub](https://github.com/Balhaa/game-edukasi-kelas-5-6) |
+| 8 | Web Pembelajaran SD | Web App | [Live Demo](https://web-pembelajaran-sd.vercel.app/) | [GitHub](https://github.com/Balhaa/web_pembelajaran_sd) |
+| 9 | Edukasi Pembelajaran | Web App | [Live Demo](https://edukasi-pembelajaran.vercel.app/) | [GitHub](https://github.com/Balhaa/edukasi-pembelajaran) |
+| 10 | UMKM Gunungsari | Landing Page | [Live Demo](https://umkm-gunungsari-pml.vercel.app/) | [GitHub](https://github.com/Balhaa/umkm-gunungsari) |
+| 11 | Detektor Link Phishing & Pelacak URL | Web App | [Live Demo](https://balhaa.github.io/deteksi-link-phising/detektor_link_phishing_pelacak_url.html) | [GitHub](https://github.com/Balhaa/deteksi-link-phising) |
+| 12 | Tailweb | Landing Page | [Live Demo](https://tailweb-sepia.vercel.app/) | [GitHub](https://github.com/Balhaa/web_pembelajaran_sd) |
 
 ---
 
